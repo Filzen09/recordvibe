@@ -32,7 +32,7 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 #cursorGlow{position:fixed;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(66,224,193,.16),transparent 65%);pointer-events:none;z-index:-1;transition:transform .25s var(--e);will-change:transform}
 #prog{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--v),var(--c),var(--p));z-index:300}
 /* reveal */
-.rv{opacity:0;transform:translateY(46px);filter:blur(12px);transition:opacity 1.3s var(--e),transform 1.3s var(--e),filter 1.3s var(--e);transition-delay:var(--d,0s)}
+.rv{opacity:1;transform:none;filter:none}
 .rv.in{opacity:1;transform:none;filter:none}
 /* nav */
 nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:150;width:min(1180px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 22px;border-radius:100px;background:rgba(var(--nv),.55);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line)}
