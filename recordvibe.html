@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.className+=' js';</script>
 <style>
 :root{
   --bg:#0E0D0B;--bg2:#141210;--ink:#FFFFFF;--mut:#C9C1B2;
@@ -47,8 +48,9 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 #cursorGlow{position:fixed;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(229,193,88,.13),transparent 65%);pointer-events:none;z-index:-1;transition:transform .25s var(--e);will-change:transform}
 #prog{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--v),var(--c),var(--p));z-index:300}
 
-.rv{opacity:0;transform:translateY(46px);filter:blur(12px);transition:opacity 1.3s var(--e),transform 1.3s var(--e),filter 1.3s var(--e);transition-delay:var(--d,0s)}
-.rv.in{opacity:1;transform:none;filter:none}
+/* reveal — скрытие только если JS реально работает */
+html.js .rv{opacity:0;transform:translateY(46px);filter:blur(12px);transition:opacity 1.3s var(--e),transform 1.3s var(--e),filter 1.3s var(--e);transition-delay:var(--d,0s)}
+html.js .rv.in{opacity:1;transform:none;filter:none}
 
 nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:150;width:min(1180px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 22px;border-radius:100px;background:rgba(20,18,16,.92)!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);box-shadow:0 14px 44px rgba(0,0,0,.48)}
 .logo{display:flex;align-items:baseline;gap:6px;font:700 1rem 'Unbounded','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-style:normal;letter-spacing:-.03em}
@@ -449,6 +451,11 @@ footer{border-top:1px solid rgba(212,175,55,.25)!important;padding:50px 0 70px;c
 </div>
 
 <script>
+/* ===== СТРАХОВКА: если скрипт упадёт — показать весь контент ===== */
+window.addEventListener('error',function(){
+  try{document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')})}catch(_){}
+});
+
 /* ===== ЕДИНЫЙ БЛОК НАСТРОЕК СТУДИИ ===== */
 const CONFIG = {
   "name":"РекордВайб",
@@ -660,4 +667,106 @@ if(eqArt)eqArt.innerHTML=Array.from({length:22},(_,i)=>`<i style="--h:${30+Math.
 const SV=CONFIG.services;
 const serviceKeys=Object.keys(SV);
 const serviceCards=$('#serviceCards'),svSeg=$('#svSeg'),fSvSelect=$('#fSv');
-serviceCards.innerHTML=serviceKeys.map((k,i)=>{const s=SV[k],price=s.p===null?'По запросу':fmt(s.p)+' ₽';return `<div class="rv" data-d="${i*.08}"><article class="card tilt ${i===1?'hot':''}"><h3>${s.n}</h3><p class="hint">${s.desc}</p><div class="price">${price} <small>${s.p===null?'':'/ '+s.unit}</small></div><ul><li>${s.inc}</li><li>${CONFIG.hours.label}</li><li>Онлайн-заявка</li></ul><a href="#calc" class="
+serviceCards.innerHTML=serviceKeys.map((k,i)=>{
+  const s=SV[k],price=s.p===null?'По запросу':fmt(s.p)+' ₽';
+  return `<div class="rv" data-d="${i*.08}"><article class="card tilt ${i===1?'hot':''}"><h3>${s.n}</h3><p class="hint">${s.desc}</p><div class="price">${price} <small>${s.p===null?'':'/ '+s.unit}</small></div><ul><li>${s.inc}</li><li>${CONFIG.hours.label}</li><li>Онлайн-заявка</li></ul><a href="#calc" class="btn ${i===1?'pri':'gh'} sm mag" data-pick="${k}">Рассчитать</a></article></div>`;
+}).join('');
+svSeg.innerHTML=serviceKeys.map((k,i)=>`<input type="radio" name="sv" id="s_${k}" value="${k}" ${i===0?'checked':''}><label for="s_${k}">${SV[k].n}</label>`).join('');
+fSvSelect.innerHTML=serviceKeys.map(k=>`<option value="${SV[k].fn}">${SV[k].n}</option>`).join('');
+
+const KEYS=Object.keys(SV),st={s:KEYS[0],u:SV[KEYS[0]].v};
+const rU=$('#rUnits'),out=$('#total');let shown=0,raf,lastTot=0;
+const pct=r=>r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');
+function setPrice(v){cancelAnimationFrame(raf);if(v===null){shown=0;out.textContent='По запросу';return}const from=shown,t0=performance.now(),pre='';(function f(t){const k=Math.min(1,(t-t0)/750),e=k===1?1:1-Math.pow(2,-10*k);shown=from+(v-from)*e;out.textContent=pre+fmt(shown)+' ₽';if(k<1)raf=requestAnimationFrame(f)})(t0)}
+function calc(){
+  const s=SV[st.s],u=st.u,tot=s.p===null?null:s.p*u,L=[[s.n,s.p===null?'Стоимость уточняется':u+' '+s.unit+' × '+fmt(s.p)+' ₽']];
+  if(s.h)L.push(['Время',(u*s.h)+' ч']);
+  if(s.note)L.push([s.note,'']);
+  $('#brk').innerHTML=L.map(l=>`<div><span>${l[0]}</span><span>${l[1]}</span></div>`).join('');
+  lastTot=tot;setPrice(tot);$('#estV').textContent=tot===null?'По запросу':fmt(tot)+' ₽';$('#uVal').textContent=u+' '+s.unit;
+}
+function setSv(k){const s=SV[k];st.s=k;rU.min=s.min;rU.max=s.max;st.u=Math.min(Math.max(st.u,s.min),s.max);rU.value=st.u;$('#uLab').textContent=s.lab;$('#inc').textContent=s.inc;$('#s_'+k).checked=true;$('#fSv').value=s.fn;pct(rU);calc()}
+$$('input[name=sv]').forEach(r=>r.onchange=()=>{st.u=SV[r.value].v;setSv(r.value)});
+rU.oninput=()=>{st.u=+rU.value;pct(rU);calc()};
+$$('[data-pick]').forEach(a=>a.addEventListener('click',()=>{st.u=SV[a.dataset.pick].v;setSv(a.dataset.pick)}));
+setSv(KEYS[0]);
+
+/* ===== GEAR ===== */
+const IC={
+  mic:'<rect x="42" y="14" width="26" height="46" rx="13"/><path d="M32 46a23 23 0 0046 0M55 69v18M40 88h30"/>',
+  spk:'<rect x="30" y="12" width="50" height="86" rx="6"/><circle cx="55" cy="36" r="9"/><circle cx="55" cy="69" r="17"/>',
+  con:'<rect x="10" y="30" width="90" height="50" rx="5"/><path d="M26 42v26M44 42v26M62 42v26M80 42v26"/><circle cx="26" cy="56" r="4"/><circle cx="62" cy="50" r="4"/>',
+  rack:'<rect x="8" y="36" width="94" height="38" rx="4"/><circle cx="30" cy="55" r="9"/><circle cx="60" cy="55" r="9"/><path d="M82 46h12M82 55h12M82 64h12"/>',
+  syn:'<rect x="8" y="34" width="94" height="42" rx="4"/><path d="M26 34v42M44 34v42M62 34v42M80 34v42"/>',
+  light:'<circle cx="55" cy="36" r="14"/><path d="M26 88l14-38M84 88L70 50M42 88l7-34M68 88l-7-34"/>'
+};
+const svg=k=>`<svg viewBox="0 0 110 110" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.con}</svg>`;
+const GEAR=CONFIG.gear.map(g=>({n:g.name,c:g.category,ic:g.icon||'con',d:g.description,u:CONFIG.name}));
+const gear=$('#gear'),gc=$('#gcard'),touch=matchMedia('(hover:none)').matches;
+gear.innerHTML=GEAR.map((g,i)=>`<div class="gi rv" data-i="${i}" data-d="${i*.05}" tabindex="0"><span class="c mono">${g.c}</span><h4>${g.n}</h4><span class="y mono">+</span><div class="gm">${svg(g.ic)}<span>${g.d}<br><b style="color:#E5C158">Для: ${g.u}</b></span></div></div>`).join('');
+$$('.gi',gear).forEach(el=>{
+  io.observe(el);const g=GEAR[el.dataset.i];
+  const show=()=>{gc.innerHTML=`<div class="ph">${svg(g.ic)}</div><b>${g.n}</b><p>${g.d}</p><em class="mono">Для: ${g.u}</em>`;gc.classList.add('on')};
+  el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')show()});
+  el.addEventListener('pointerleave',()=>gc.classList.remove('on'));
+  el.addEventListener('focus',e=>{if(!touch){show();const r=el.getBoundingClientRect();gc.style.transform=`translate3d(${Math.min(r.left+60,innerWidth-310)}px,${Math.max(10,r.top-80)}px,0)`}});
+  el.addEventListener('blur',()=>gc.classList.remove('on'));
+  el.addEventListener('click',()=>{if(touch){el.classList.toggle('open');$('.y',el).textContent=el.classList.contains('open')?'−':'+'}});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&touch)el.click()});
+});
+addEventListener('pointermove',e=>{if(gc.classList.contains('on')){const x=Math.min(e.clientX+26,innerWidth-310),y=Math.min(e.clientY+22,innerHeight-gc.offsetHeight-10);gc.style.transform=`translate3d(${x}px,${y}px,0)`}});
+
+/* ===== BOOKING ===== */
+const fD=$('#fDate'),slotsEl=$('#slots');let slot='';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+fD.min=iso(new Date());
+const readBookings=()=>{try{return JSON.parse(localStorage.getItem(CONFIG.bookingStorageKey)||'[]')}catch(e){return []}};
+const writeBookings=x=>localStorage.setItem(CONFIG.bookingStorageKey,JSON.stringify(x));
+function slotsRender(){
+  slotsEl.innerHTML='';slot='';
+  if(!fD.value){$('#slotHint').textContent='Сначала выберите дату.';return}
+  let free=0;
+  for(let h=CONFIG.hours.start;h<=CONFIG.hours.end;h+=1){
+    const t=String(h).padStart(2,'0')+':00',
+      past=fD.value===iso(new Date())&&h<=new Date().getHours(),
+      reserved=readBookings().some(x=>x.date===fD.value&&x.time===t),
+      b=past||reserved,
+      el=document.createElement('button');
+    el.type='button';el.className='slot';el.textContent=t;el.disabled=b;
+    if(!b)free++;
+    el.onclick=()=>{slot=t;$$('.slot').forEach(s=>s.classList.toggle('on',s===el));$('#gSlot .em').textContent=''};
+    slotsEl.appendChild(el);
+  }
+  $('#slotHint').textContent=free?`Можно выбрать время: ${free} окон.`:'На эту дату свободных окон нет. Выберите другую дату.';
+}
+fD.onchange=()=>{$('#gDate').classList.remove('err');$('#gDate .em').textContent='';slotsRender()};
+const fP=$('#fPhone');
+fP.oninput=()=>{let d=fP.value.replace(/\D/g,'');if(d[0]==='7'||d[0]==='8')d=d.slice(1);d=d.slice(0,10);if(!d){fP.value='';return}let s='+7 ('+d.slice(0,3);if(d.length>=3)s+=') '+d.slice(3,6);if(d.length>=6)s+='-'+d.slice(6,8);if(d.length>=8)s+='-'+d.slice(8,10);fP.value=s};
+$('#fSv').onchange=e=>{const k=Object.keys(SV).find(k=>SV[k].fn===e.target.value);if(k)setSv(k)};
+if(!CONFIG.address){const rt=$('#route');if(rt)rt.closest('div').style.display='none';const mc=$('.mapc');if(mc)mc.style.display='none'}else{$('#route').href='https://yandex.ru/maps/?text='+encodeURIComponent(CONFIG.address)}
+if(!CONFIG.phone){$('#gPhone').style.display='none';}
+const modal=$('#modal');
+function setErr(id,msg){const g=$(id);g.classList.toggle('err',!!msg);$('.em',g).textContent=msg||''}
+$('#bk').addEventListener('submit',e=>{
+  e.preventDefault();let ok=true;
+  const name=$('#fName').value.trim(),ph=fP.value.replace(/\D/g,'');
+  if(name.length<2){setErr('#gName','Укажите имя');ok=false}else setErr('#gName');
+  if(CONFIG.phone){if(ph.length<11){setErr('#gPhone','Введите номер полностью');ok=false}else setErr('#gPhone')}else{setErr('#gPhone');}
+  if(!fD.value){setErr('#gDate','Выберите дату');ok=false}else setErr('#gDate');
+  if(fD.value&&!slot){$('#gSlot .em').textContent='Выберите время начала';ok=false}
+  if(!ok){const f=$('.err input')||$('#gSlot');f.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const code=CONFIG.name.toUpperCase().replace(/[^A-ZА-Я0-9]/g,'').slice(0,4)+'-'+Date.now().toString(36).toUpperCase();
+  const booking={code,name,phone:CONFIG.phone?fP.value:'',service:$('#fSv').value,date:fD.value,time:slot,message:$('#fMsg').value.trim(),estimate:lastTot,createdAt:new Date().toISOString()};
+  const saved=readBookings();
+  if(saved.some(x=>x.date===booking.date&&x.time===booking.time)){slotsRender();$('#slotHint').textContent='Это время уже сохранено как заявка на данном устройстве. Выберите другое.';return}
+  saved.push(booking);writeBookings(saved);
+  const dt=new Date(fD.value+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short'});
+  $('#mSum').innerHTML=`<div><span>Код брони</span><b class="code">${code}</b></div><div><span>Дата</span><b>${dt}</b></div><div><span>Начало</span><b>${slot}</b></div><div><span>Услуга</span><b>${$('#fSv').value}</b></div><div><span>Расчёт</span><b>${lastTot===null?'По запросу':fmt(lastTot)+' ₽'}</b></div><div><span>Студия</span><b style="text-align:right">РекордВайб</b></div>`;
+  modal.classList.add('open');$('#mClose').focus();
+});
+const closeM=()=>{modal.classList.remove('open');$('#bk').reset();slotsRender();fD.min=iso(new Date());calc()};
+$('#copyBooking').onclick=()=>{const b=readBookings().slice(-1)[0];const txt=`${CONFIG.name}\nЗаявка: ${b.code}\nИмя: ${b.name}\nТелефон: ${b.phone||'не указан'}\nУслуга: ${b.service}\nДата: ${b.date}\nВремя: ${b.time}\nКомментарий: ${b.message||'—'}\nСтоимость: ${b.estimate===null?'по запросу':fmt(b.estimate)+' ₽'}`;navigator.clipboard?.writeText(txt).then(()=>{$('#copyBooking').textContent='Скопировано'}).catch(()=>{$('#copyBooking').textContent='Не удалось скопировать'})};
+$('#mClose').onclick=closeM;modal.onclick=e=>{if(e.target===modal)closeM()};addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeM()});
+</script>
+</body>
+</html>
