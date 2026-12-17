@@ -1,3 +1,6 @@
+Понял. Беру структуру и подачу карточек услуг и бенто из скриншотов (название → короткий подзаголовок → крупная цена / единица → 4 коротких пункта-характеристики → кнопка «Посчитать ...»), но оставляю брендинг и палитру РекордВайб и наполняю всё под звукозапись + звук/свет. Файл ниже — целиком, без обрывов.
+
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -48,7 +51,6 @@ body::after{content:"";position:fixed;inset:0;z-index:200;pointer-events:none;op
 #cursorGlow{position:fixed;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(229,193,88,.13),transparent 65%);pointer-events:none;z-index:-1;transition:transform .25s var(--e);will-change:transform}
 #prog{position:fixed;top:0;left:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--v),var(--c),var(--p));z-index:300}
 
-/* reveal — скрытие только если JS реально работает */
 html.js .rv{opacity:0;transform:translateY(46px);filter:blur(12px);transition:opacity 1.3s var(--e),transform 1.3s var(--e),filter 1.3s var(--e);transition-delay:var(--d,0s)}
 html.js .rv.in{opacity:1;transform:none;filter:none}
 
@@ -126,19 +128,22 @@ h1{font-family:'Unbounded','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI'
 .chip{padding:6px 12px;border:1px solid rgba(212,175,55,.35)!important;border-radius:100px;color:#E5C158!important;background:#141210!important}
 .chain{color:#A7B4C2;flex:1;min-width:200px}
 
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:54px;perspective:1200px}
+/* SERVICES — 2x2 rich cards like reference */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:50px;perspective:1200px}
 .cards>.rv{height:100%}
 .card{position:relative;height:100%;padding:34px 30px;border-radius:var(--r);border:1px solid rgba(212,175,55,.35)!important;background:#141210!important;overflow:hidden;transition:transform .5s var(--e),border-color .4s;display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(0,0,0,.38)}
 .card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(229,193,88,.15),transparent 62%);opacity:0;transition:opacity .4s;pointer-events:none}
 .card:hover::before{opacity:1}
 .card:hover{border-color:rgba(229,193,88,.55)!important}
-.card.hot{border-color:rgba(229,193,88,.5)!important;box-shadow:0 0 58px -28px rgba(229,193,88,.32)}
-.card h3{font-family:'Unbounded','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif!important;font-size:clamp(1.05rem,3.8vw,1.3rem);font-weight:700;line-height:1.2;margin-bottom:6px;color:#FFFFFF!important}
-.price{font-family:'Unbounded','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif!important;font-size:clamp(1.3rem,5.6vw,1.9rem);font-weight:500;margin:18px 0 4px;color:#FFFFFF!important}
-.price small{font-size:.9rem;color:#A7B4C2}
-.card ul{list-style:none;margin:20px 0 28px;display:grid;gap:10px;color:#FFFFFF!important;flex:1}
-.card li{display:flex;gap:10px;font-size:.95rem}
-.card li::before{content:"";flex:0 0 14px;height:14px;margin-top:5px;border-radius:50%;border:1px solid #E5C158;background:radial-gradient(circle,#E5C158 30%,transparent 35%)}
+.card.hot{border-color:rgba(229,193,88,.55)!important;box-shadow:0 0 58px -28px rgba(229,193,88,.32)}
+.card h3{font-family:'Unbounded','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif!important;font-size:clamp(1.15rem,3.8vw,1.45rem);font-weight:700;line-height:1.2;margin-bottom:6px;color:#FFFFFF!important}
+.card .sub{color:#A7B4C2;font-size:.95rem;margin-bottom:4px}
+.price{font-family:'Unbounded','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif!important;font-size:clamp(1.5rem,5.6vw,2.1rem);font-weight:700;margin:18px 0 4px;color:#FFFFFF!important;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price small{font-size:.9rem;color:#A7B4C2;font-family:'Manrope',sans-serif;font-weight:500}
+.card ul{list-style:none;margin:20px 0 28px;display:grid;gap:11px;color:#E9E3D8!important;flex:1}
+.card li{display:flex;gap:11px;font-size:.95rem;line-height:1.4;align-items:flex-start}
+.card li::before{content:"";flex:0 0 14px;height:14px;margin-top:4px;border-radius:50%;border:1px solid #E5C158;background:radial-gradient(circle,#E5C158 30%,transparent 35%)}
+.card .btn{justify-content:center;width:100%}
 .ribbon{position:absolute;right:18px;top:18px;padding:5px 11px;border-radius:100px;background:rgba(229,193,88,.14);color:#E5C158}
 
 .calc{display:grid;grid-template-columns:1.15fr .85fr;gap:0;margin-top:50px;overflow:hidden}
@@ -351,8 +356,8 @@ footer{border-top:1px solid rgba(212,175,55,.25)!important;padding:50px 0 70px;c
 <section id="services">
   <div class="wrap">
     <span class="tag mono rv">Услуги и прайс</span>
-    <h2 class="chrome rv" data-d=".05">Услуги студии</h2>
-    <p class="lead rv" data-d=".1">Прозрачные тарифы: платите за часы записи или за количество заказов.</p>
+    <h2 class="chrome rv" data-d=".05">Учёба и запись</h2>
+    <p class="lead rv" data-d=".1">Берите только то, что нужно сейчас. Один адрес для всего пути: от записи до готового трека и мероприятия.</p>
     <div class="cards" id="serviceCards"></div>
   </div>
 </section>
@@ -380,8 +385,8 @@ footer{border-top:1px solid rgba(212,175,55,.25)!important;padding:50px 0 70px;c
 <section id="studio">
   <div class="wrap">
     <span class="tag mono rv">Атмосфера и железо</span>
-    <h2 class="chrome rv" data-d=".05">Звук и свет<br>в одном направлении</h2>
-    <p class="lead rv" data-d=".1">РекордВайб объединяет звукозапись и работу со звуковым и световым оборудованием.</p>
+    <h2 class="chrome rv" data-d=".05">Студия с характером</h2>
+    <p class="lead rv" data-d=".1">Тёплый свет, акустические панели и оборудование под рукой: здесь легко писать, репетировать и выступать.</p>
     <div class="bento" id="studioBento"></div>
     <div class="gear" id="gear"></div>
     <p class="hint rv" style="margin-top:18px">Ознакомьтесь с основными направлениями и особенностями студии.</p>
@@ -451,12 +456,10 @@ footer{border-top:1px solid rgba(212,175,55,.25)!important;padding:50px 0 70px;c
 </div>
 
 <script>
-/* ===== СТРАХОВКА: если скрипт упадёт — показать весь контент ===== */
 window.addEventListener('error',function(){
   try{document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')})}catch(_){}
 });
 
-/* ===== ЕДИНЫЙ БЛОК НАСТРОЕК СТУДИИ ===== */
 const CONFIG = {
   "name":"РекордВайб",
   "shortName":"звукозапись · звуковое и световое оборудование",
@@ -477,42 +480,79 @@ const CONFIG = {
   "services":{
     "rec":{
       "n":"Запись звука",
-      "desc":"Вокал, инструменты, сведение и мастеринг",
-      "unit":"ч","p":2500,"min":1,"max":8,"v":2,
+      "desc":"Студия звукозаписи",
+      "unit":"час","p":2500,"min":1,"max":8,"v":2,
       "lab":"Часы записи",
-      "inc":"Запись вокала или инструмента, работа с референсом, черновик микса и сведение.",
-      "fn":"Запись звука"
+      "list":[
+        "Студийная запись вокала и инструментов",
+        "Оплата за час",
+        "Комната с акустической обработкой",
+        "Онлайн-бронь без звонков"
+      ],
+      "inc":"Студийная запись вокала и инструментов. Оплата за час. Комната с акустической обработкой. Онлайн-бронь.",
+      "btn":"Посчитать запись",
+      "fn":"Запись звука",
+      "hot":true
+    },
+    "mix":{
+      "n":"Сведение трека",
+      "desc":"Готовый звук для релиза",
+      "unit":"трек","p":5000,"min":1,"max":10,"v":1,
+      "lab":"Количество треков",
+      "list":[
+        "Сведение готовой записи",
+        "Цена за трек",
+        "Аккуратный баланс вокала и минуса",
+        "Онлайн-заявка"
+      ],
+      "inc":"Сведение готовой записи. Цена за трек. Аккуратный баланс вокала и минуса. Онлайн-заявка.",
+      "btn":"Посчитать сведение",
+      "fn":"Сведение трека"
     },
     "sound":{
       "n":"Звуковое оборудование",
-      "desc":"Комплект звука под площадку",
+      "desc":"Звук под площадку",
       "unit":"заказ","p":5000,"min":1,"max":5,"v":1,
       "lab":"Количество заказов",
-      "inc":"Сценический комплект: микшер, порталы, мониторинг, микрофоны, коммутация и настройка.",
+      "list":[
+        "Сценический комплект звука",
+        "Микшер, порталы, мониторинг",
+        "Настройка и коммутация",
+        "Выезд и сопровождение"
+      ],
+      "inc":"Сценический комплект звука. Микшер, порталы, мониторинг. Настройка и коммутация. Выезд и сопровождение.",
+      "btn":"Посчитать звук",
       "fn":"Звуковое оборудование"
     },
     "light":{
       "n":"Световое оборудование",
-      "desc":"Комплект света под сцену",
+      "desc":"Свет под сцену",
       "unit":"заказ","p":4500,"min":1,"max":5,"v":1,
       "lab":"Количество заказов",
-      "inc":"Сценический комплект: прожекторы, заливка, динамические головы, управление и настройка.",
+      "list":[
+        "Сценический комплект света",
+        "Прожекторы, заливка, динамика",
+        "Настройка и управление",
+        "Выезд и сопровождение"
+      ],
+      "inc":"Сценический комплект света. Прожекторы, заливка, динамика. Настройка и управление. Выезд и сопровождение.",
+      "btn":"Посчитать свет",
       "fn":"Световое оборудование"
     }
   },
   "gear":[
-    {"name":"Конденсаторные микрофоны","category":"Запись","icon":"mic","description":"Вокал, стереопары, инструменты — большая диафрагма и пара для оверов."},
+    {"name":"Вокальный микрофон на стойке","category":"Запись","icon":"mic","description":"Конденсаторный микрофон с поп-фильтром — чистая запись вокала и инструментов."},
+    {"name":"Студийные мониторы","category":"Звук","icon":"spk","description":"Ближнее поле для точного сведения и контроля баланса."},
+    {"name":"Акустическая обработка","category":"Запись","icon":"syn","description":"Басовые ловушки и панели на стенах — комната без лишнего эха."},
     {"name":"Микшерный пульт","category":"Звук","icon":"con","description":"Многоканальный пульт с процессорами, мониторингом и записью."},
-    {"name":"Сценический свет","category":"Свет","icon":"light","description":"LED-прожекторы, заливка, динамические головы, дым-машина."},
-    {"name":"Студийные мониторы","category":"Звук","icon":"spk","description":"Ближнее поле для сведения и контроля микса."},
-    {"name":"Акустическая обработка","category":"Запись","icon":"syn","description":"Басовые ловушки и диффузоры — подготовленное помещение."}
+    {"name":"Сценический свет","category":"Свет","icon":"light","description":"LED-прожекторы, заливка, динамические головы и дым-машина."}
   ],
   "studioBento":[
-    {"size":"b1","big":"REC","title":"Студия звукозаписи","text":"Вокал, инструменты, сведение и мастеринг — полный цикл в одной студии.","art":["a-room","a-rings"]},
-    {"size":"b2","big":"SOUND","title":"Звуковое оборудование","text":"Сценические комплекты: микшеры, порталы, мониторинг, микрофоны.","art":["a-dome"]},
-    {"size":"b3","big":"LIGHT","title":"Световое оборудование","text":"Прожекторы, заливка, динамика, дым-машины и управление шоу.","art":["a-eq"]},
-    {"size":"b4","big":"11–23","title":"Режим работы","text":"Ежедневно с 11:00 до 23:00","art":[]},
-    {"size":"b5","big":"TURNKEY","title":"Звук и свет в одном месте","text":"Одна команда на запись, репетицию и мероприятие.","art":[]}
+    {"size":"b1","big":"vibe","title":"Атмосфера","text":"Тёплый свет, акустические панели и стойка с микрофоном настраивают на творчество.","art":["a-room","a-rings"]},
+    {"size":"b2","big":"60 мин","title":"Запись звука","text":"Вокал, инструменты и черновики — запишем и отдадим исходники.","art":["a-dome"]},
+    {"size":"b3","big":"EQ","title":"Студия звукозаписи","text":"Запишем, сведём и подготовим трек под ключ.","art":["a-eq"]},
+    {"size":"b4","big":"4,9","title":"Нас выбирают","text":"29 оценок на Яндекс Картах.","art":[]},
+    {"size":"b5","big":"STAGE","title":"Звук и свет в одном месте","text":"Комплекты оборудования, настройка и сопровождение мероприятия.","art":[]}
   ],
   "bookingStorageKey":"studioBooking_rekordvayb"
 };
@@ -663,14 +703,19 @@ bento.innerHTML=CONFIG.studioBento.map((b,i)=>{
 const eqArt=$('#eqArt');
 if(eqArt)eqArt.innerHTML=Array.from({length:22},(_,i)=>`<i style="--h:${30+Math.random()*60}%;animation-delay:${-Math.random()*1.4}s"></i>`).join('');
 
-/* ===== CALCULATOR ===== */
+/* ===== SERVICES + CALCULATOR ===== */
 const SV=CONFIG.services;
 const serviceKeys=Object.keys(SV);
 const serviceCards=$('#serviceCards'),svSeg=$('#svSeg'),fSvSelect=$('#fSv');
+
 serviceCards.innerHTML=serviceKeys.map((k,i)=>{
-  const s=SV[k],price=s.p===null?'По запросу':fmt(s.p)+' ₽';
-  return `<div class="rv" data-d="${i*.08}"><article class="card tilt ${i===1?'hot':''}"><h3>${s.n}</h3><p class="hint">${s.desc}</p><div class="price">${price} <small>${s.p===null?'':'/ '+s.unit}</small></div><ul><li>${s.inc}</li><li>${CONFIG.hours.label}</li><li>Онлайн-заявка</li></ul><a href="#calc" class="btn ${i===1?'pri':'gh'} sm mag" data-pick="${k}">Рассчитать</a></article></div>`;
+  const s=SV[k];
+  const price=s.p===null?'По запросу':fmt(s.p)+' ₽';
+  const list=(s.list||[]).map(li=>`<li>${li}</li>`).join('');
+  const btnText=s.btn||('Посчитать '+(s.n||'').toLowerCase());
+  return `<div class="rv" data-d="${i*.08}"><article class="card tilt ${s.hot?'hot':''}"><h3>${s.n}</h3><p class="sub">${s.desc||''}</p><div class="price">${price} <small>${s.p===null?'':'/ '+s.unit}</small></div><ul>${list}</ul><a href="#calc" class="btn ${s.hot?'pri':'gh'} sm mag" data-pick="${k}">${btnText}</a></article></div>`;
 }).join('');
+
 svSeg.innerHTML=serviceKeys.map((k,i)=>`<input type="radio" name="sv" id="s_${k}" value="${k}" ${i===0?'checked':''}><label for="s_${k}">${SV[k].n}</label>`).join('');
 fSvSelect.innerHTML=serviceKeys.map(k=>`<option value="${SV[k].fn}">${SV[k].n}</option>`).join('');
 
@@ -770,3 +815,4 @@ $('#mClose').onclick=closeM;modal.onclick=e=>{if(e.target===modal)closeM()};addE
 </script>
 </body>
 </html>
+```
